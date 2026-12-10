@@ -1,6 +1,6 @@
 // Measures AAuth request header sizes per algorithm and what common servers do with them.
 // Node 24+ (node:crypto has ML-DSA). No dependencies.
-// Usage: node medir.mjs [url ...]   e.g. node medir.mjs http://127.0.0.1:8081/ http://127.0.0.1:8082/
+// Usage: node medir.mjs [label=url ...]   e.g. node medir.mjs nginx=http://127.0.0.1:8081/ apache=http://127.0.0.1:8082/
 import crypto from 'node:crypto'
 import http from 'node:http'
 import http2 from 'node:http2'
@@ -9,12 +9,14 @@ const b64u = (b) => Buffer.from(b).toString('base64url')
 const now = 1796800000
 
 function keypair(alg) {
-  const kp = crypto.generateKeyPairSync(alg === 'Ed25519' ? 'ed25519' : alg.toLowerCase())
+  const kp = alg === 'RS256'
+    ? crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
+    : crypto.generateKeyPairSync(alg === 'Ed25519' ? 'ed25519' : alg.toLowerCase())
   const jwk = kp.publicKey.export({ format: 'jwk' })
   jwk.alg = alg // AAuth: alg MUST be present (aauth-protocol-1_0.md:2254)
-  return { ...kp, jwk }
+  return { ...kp, alg, jwk }
 }
-const sign = (k, data) => crypto.sign(null, Buffer.from(data), k.privateKey)
+const sign = (k, data) => crypto.sign(k.alg === 'RS256' ? 'sha256' : null, Buffer.from(data), k.privateKey)
 
 // Agent token per "Agent Token Structure" (aauth-protocol-1_0.md:549-569), realistic claim values.
 function agentToken(issuerKey, issuerAlg, agentJwk) {
@@ -49,14 +51,15 @@ function signerFor({ issuerAlg, agentAlg, cached = false }) {
   }
 }
 
-const SCENARIOS = [
-  ['A today: Ed25519 token, Ed25519 request key', { issuerAlg: 'Ed25519', agentAlg: 'Ed25519' }],
-  ['B PQ token only: ML-DSA-65 token, Ed25519 request key', { issuerAlg: 'ML-DSA-65', agentAlg: 'Ed25519' }],
-  ['C ML-DSA-44 token and request key', { issuerAlg: 'ML-DSA-44', agentAlg: 'ML-DSA-44' }],
-  ['D ML-DSA-65 token and request key', { issuerAlg: 'ML-DSA-65', agentAlg: 'ML-DSA-65' }],
-  ['E ML-DSA-87 token and request key', { issuerAlg: 'ML-DSA-87', agentAlg: 'ML-DSA-87' }],
-  ['D cached: scenario D after Signature-Key-Cache', { issuerAlg: 'ML-DSA-65', agentAlg: 'ML-DSA-65', cached: true }],
-]
+// Every token algorithm against every request key. The request key is the token's cnf.jwk.
+// aauth-dev/packages-js at cddec4a confirms an RS256 2048-bit key in every agent token
+// (local-keys/src/agent-token.ts:14-26), so the RS256 rows are what those packages send.
+const SCENARIOS = []
+for (const issuerAlg of ['Ed25519', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'])
+  for (const agentAlg of [...new Set(['Ed25519', 'RS256', issuerAlg])])
+    SCENARIOS.push([`${issuerAlg} token, ${agentAlg} request key`, { issuerAlg, agentAlg }])
+SCENARIOS.push(['cached scheme, RS256 request key', { issuerAlg: 'ML-DSA-65', agentAlg: 'RS256', cached: true }])
+SCENARIOS.push(['cached scheme, ML-DSA-65 request key', { issuerAlg: 'ML-DSA-65', agentAlg: 'ML-DSA-65', cached: true }])
 
 const lineLen = (n, v) => n.length + 2 + v.length // "Name: value" without CRLF
 function send(url, headers) {
@@ -65,7 +68,8 @@ function send(url, headers) {
       let body = ''
       res.on('data', (c) => (body += c))
       res.on('end', () => {
-        const why = res.statusCode >= 400 ? ` (${(body.match(/<title>([^<]*)/) || body.match(/<h1>([^<]*)/) || [, body.trim().slice(0, 60)])[1]})` : ''
+        const reason = (body.match(/<title>([^<]*)/) || [, ''])[1]
+        const why = res.statusCode >= 400 && reason ? ` (${reason})` : ''
         resolve(res.statusCode + why)
       })
     })
@@ -98,7 +102,7 @@ async function h2bytes(next, headerTableSize) {
 const nodeSrv = http.createServer((q, s) => s.end('ok\n'))
 await new Promise((r) => nodeSrv.listen(0, '127.0.0.1', r))
 const targets = [[`node ${process.version} default`, `http://127.0.0.1:${nodeSrv.address().port}/`],
-  ...process.argv.slice(2).map((u) => [u, u])]
+  ...process.argv.slice(2).map((a) => (a.includes('=') ? a.split(/=(.*)/s).slice(0, 2) : [a, a]))]
 
 console.log(`node ${process.version}, http.maxHeaderSize=${http.maxHeaderSize}\n`)
 for (const [name, opts] of SCENARIOS) {

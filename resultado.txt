@@ -1,44 +1,93 @@
 node v24.24.0, http.maxHeaderSize=16384
 
-A today: Ed25519 token, Ed25519 request key
+Ed25519 token, Ed25519 request key
   Signature-Key 661 B, Signature-Input 88 B, Signature 105 B; largest line 661 B, sum 854 B
   node v24.24.0 default: 200
   nginx 1.26.3 default: 200
   Apache 2.4.41 default: 200
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 735/159; 65536 735/161
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 734/159; 65536 736/160
 
-B PQ token only: ML-DSA-65 token, Ed25519 request key
-  Signature-Key 4989 B, Signature-Input 88 B, Signature 105 B; largest line 4989 B, sum 5182 B
+Ed25519 token, RS256 request key
+  Signature-Key 1050 B, Signature-Input 88 B, Signature 361 B; largest line 1050 B, sum 1499 B
   node v24.24.0 default: 200
   nginx 1.26.3 default: 200
   Apache 2.4.41 default: 200
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 4171/4131; 65536 4174/157
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 1257/369; 65536 1252/368
 
-C ML-DSA-44 token and request key
+ML-DSA-44 token, Ed25519 request key
+  Signature-Key 3804 B, Signature-Input 88 B, Signature 105 B; largest line 3804 B, sum 3997 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 3240/3199; 65536 3243/158
+
+ML-DSA-44 token, RS256 request key
+  Signature-Key 4193 B, Signature-Input 88 B, Signature 361 B; largest line 4193 B, sum 4642 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 3759/3722; 65536 3760/367
+
+ML-DSA-44 token, ML-DSA-44 request key
   Signature-Key 6064 B, Signature-Input 88 B, Signature 3245 B; largest line 6064 B, sum 9397 B
   node v24.24.0 default: 200
   nginx 1.26.3 default: 200
   Apache 2.4.41 default: 200
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 7647/7596; 65536 7640/2692
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 7608/7569; 65536 7609/2702
 
-D ML-DSA-65 token and request key
+ML-DSA-65 token, Ed25519 request key
+  Signature-Key 4989 B, Signature-Input 88 B, Signature 105 B; largest line 4989 B, sum 5182 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 4196/4154; 65536 4200/159
+
+ML-DSA-65 token, RS256 request key
+  Signature-Key 5378 B, Signature-Input 88 B, Signature 361 B; largest line 5378 B, sum 5827 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 4714/4671; 65536 4709/369
+
+ML-DSA-65 token, ML-DSA-65 request key
   Signature-Key 8386 B, Signature-Input 88 B, Signature 4429 B; largest line 8386 B, sum 12903 B
   node v24.24.0 default: 200
   nginx 1.26.3 default: 400 (400 Request Header Or Cookie Too Large)
   Apache 2.4.41 default: 400 (400 Bad Request)
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 10465/10421; 65536 10454/3678
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 10467/10431; 65536 10460/3668
 
-E ML-DSA-87 token and request key
+ML-DSA-87 token, Ed25519 request key
+  Signature-Key 6747 B, Signature-Input 88 B, Signature 105 B; largest line 6747 B, sum 6940 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 5591/5549; 65536 5596/157
+
+ML-DSA-87 token, RS256 request key
+  Signature-Key 7136 B, Signature-Input 88 B, Signature 361 B; largest line 7136 B, sum 7585 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 6102/6058; 65536 6104/368
+
+ML-DSA-87 token, ML-DSA-87 request key
   Signature-Key 11281 B, Signature-Input 88 B, Signature 6189 B; largest line 11281 B, sum 17558 B
-  node v24.24.0 default: 431 ()
+  node v24.24.0 default: 431
   nginx 1.26.3 default: 400 (400 Request Header Or Cookie Too Large)
   Apache 2.4.41 default: 400 (400 Bad Request)
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 14239/14187; 65536 14229/5078
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 14221/14167; 65536 14220/5083
 
-D cached: scenario D after Signature-Key-Cache
+cached scheme, RS256 request key
+  Signature-Key 68 B, Signature-Input 88 B, Signature 361 B; largest line 361 B, sum 517 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 460/370; 65536 460/367
+
+cached scheme, ML-DSA-65 request key
   Signature-Key 68 B, Signature-Input 88 B, Signature 4429 B; largest line 4429 B, sum 4585 B
   node v24.24.0 default: 200
   nginx 1.26.3 default: 200
   Apache 2.4.41 default: 200
-  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 3753/3670; 65536 3751/3650
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 3759/3675; 65536 3758/3648
 
