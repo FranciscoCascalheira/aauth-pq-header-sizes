@@ -1,0 +1,44 @@
+node v24.24.0, http.maxHeaderSize=16384
+
+A today: Ed25519 token, Ed25519 request key
+  Signature-Key 661 B, Signature-Input 88 B, Signature 105 B; largest line 661 B, sum 854 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 735/159; 65536 735/161
+
+B PQ token only: ML-DSA-65 token, Ed25519 request key
+  Signature-Key 4989 B, Signature-Input 88 B, Signature 105 B; largest line 4989 B, sum 5182 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 4171/4131; 65536 4174/157
+
+C ML-DSA-44 token and request key
+  Signature-Key 6064 B, Signature-Input 88 B, Signature 3245 B; largest line 6064 B, sum 9397 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 7647/7596; 65536 7640/2692
+
+D ML-DSA-65 token and request key
+  Signature-Key 8386 B, Signature-Input 88 B, Signature 4429 B; largest line 8386 B, sum 12903 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 400 (400 Request Header Or Cookie Too Large)
+  Apache 2.4.41 default: 400 (400 Bad Request)
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 10465/10421; 65536 10454/3678
+
+E ML-DSA-87 token and request key
+  Signature-Key 11281 B, Signature-Input 88 B, Signature 6189 B; largest line 11281 B, sum 17558 B
+  node v24.24.0 default: 431 ()
+  nginx 1.26.3 default: 400 (400 Request Header Or Cookie Too Large)
+  Apache 2.4.41 default: 400 (400 Bad Request)
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 14239/14187; 65536 14229/5078
+
+D cached: scenario D after Signature-Key-Cache
+  Signature-Key 68 B, Signature-Input 88 B, Signature 4429 B; largest line 4429 B, sum 4585 B
+  node v24.24.0 default: 200
+  nginx 1.26.3 default: 200
+  Apache 2.4.41 default: 200
+  HTTP/2 bytes sent, req1/req2: header table 4096 (default) 3753/3670; 65536 3751/3650
+
